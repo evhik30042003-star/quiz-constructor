@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мой квиз — конструктор</title>
 <style>
-:root{--orange:#f39a18;--dark:#171717;--cream:#fff0d6}
+:root{--orange:#F47700;--dark:#171717;--cream:#fff0d6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--orange);color:var(--dark);font-family:Arial,sans-serif}
 header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--dark)}
@@ -165,7 +165,7 @@ function renderPlay(){
  $('playName').textContent=current.name;
  addRoundTabs('playRoundTabs',playRound,i=>{playRound=i;renderPlay()});
  const head=$('boardHead');head.innerHTML='';const tr=document.createElement('tr');
- const blank=document.createElement('th');blank.textContent='';tr.append(blank);
+ const blank=document.createElement('th');blank.textContent='';tr.append(blank);f
  values[playRound].forEach(v=>{const th=document.createElement('th');th.textContent=v;tr.append(th)});head.append(tr);
  const body=$('boardBody');body.innerHTML='';
  for(let c=0;c<5;c++){
