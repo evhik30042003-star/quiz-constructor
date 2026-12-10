@@ -117,7 +117,7 @@ function renderGames(){
   const h=document.createElement('h3');h.textContent=g.name;
   const p=document.createElement('p');p.textContent='3 раунда · 5 тем';
   const row=document.createElement('div');row.className='row';
-  const play=document.createElement('button');play.textContent='Играть';play.onclick=()=>{current=g;editingIndex=i;playRound=0;current.used=current.used||[];renderPlay();page('play')};
+ const play=document.createElement('button');play.textContent='Играть';play.onclick=()=>{try{current=g;editingIndex=i;playRound=0;current.used=current.used||[];renderPlay();page('play')}catch(error){alert('Ошибка запуска: '+error.message);console.error(error)}};
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Изменить';edit.onclick=()=>{current=g;editingIndex=i;editRound=0;openEditor()};
   const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить игру «'+g.name+'»?')){games.splice(i,1);persist();renderGames()}};
   row.append(play,edit,del);d.append(h,p,row);$('games').append(d)
