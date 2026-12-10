@@ -1,227 +1,783 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мой квиз — конструктор</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квиз — конструктор игр</title>
 <style>
-:root{--orange:#F47700;--dark:#171717;--cream:#fff0d6}
-*{box-sizing:border-box}
-body{margin:0;background:var(--orange);color:var(--dark);font-family:Arial,sans-serif}
-header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--dark)}
-h1{margin:0;font-size:clamp(24px,4vw,38px);letter-spacing:1px}
-main{max-width:1200px;margin:auto;padding:22px}
-button,input,textarea,select{font:inherit}
-button{background:var(--dark);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:bold}
-button.secondary{background:var(--cream);color:var(--dark);border:2px solid var(--dark)}
-button.danger{background:#8c1717}
-button:disabled{opacity:.45;cursor:not-allowed}
-.panel{background:var(--cream);border:3px solid var(--dark);border-radius:14px;padding:18px;margin:14px 0}
-.hidden{display:none!important}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.game-card{background:var(--cream);border:2px solid var(--dark);border-radius:12px;padding:14px}
-.game-card h3{margin:0 0 12px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input,textarea,select{width:100%;padding:10px;border:2px solid var(--dark);border-radius:7px;background:white;color:#171717}
-textarea{min-height:75px;resize:vertical}
-.field{margin:10px 0}
-.field label{display:block;font-weight:bold;margin-bottom:5px}
-.round-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.round-tabs button.active{background:white;color:var(--dark);outline:3px solid var(--dark)}
-.category-editor{border:2px solid var(--dark);border-radius:10px;padding:12px;margin:12px 0;background:#ffe0ad}
-.question-editor{border-top:1px solid #aa762e;padding:10px 0}
-.question-editor h4{margin:0 0 8px}
-.small{font-size:13px;opacity:.8}
-.board-wrap{overflow-x:auto}
-.board{width:100%;min-width:680px;border-collapse:separate;border-spacing:5px;table-layout:fixed}
-.board th,.board td{background:var(--cream);border:3px solid var(--dark);border-radius:8px;text-align:center;padding:12px 6px;font-weight:bold}
-.board th:first-child,.board td:first-child{width:26%;text-align:left;padding-left:12px}
-.board td button{width:100%;padding:16px 3px;font-size:clamp(16px,2.2vw,24px)}
-.board td.used{background:#bb7620;color:#593900}
-.play-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.question-screen{text-align:center;min-height:65vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-.question-screen h2{font-size:clamp(25px,4vw,48px);margin:0;max-width:1000px;white-space:pre-wrap}
-.question-screen img{max-width:min(90%,900px);max-height:58vh;object-fit:contain;border:3px solid var(--dark);border-radius:8px;background:var(--cream)}
-.question-screen .meta{font-weight:bold;font-size:20px}
-.notice{font-size:14px;line-height:1.45}
-@media(max-width:600px){main{padding:12px}header{padding:14px}.panel{padding:12px}.board th,.board td{padding:7px 3px}}
+:root {
+  --orange: #F47700;
+  --black: #171717;
+  --white: #fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--orange);
+  color: var(--black);
+  font-family: Arial, sans-serif;
+}
+button, input, textarea {
+  font: inherit;
+}
+button {
+  border: 2px solid var(--black);
+  background: var(--black);
+  color: white;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 4px;
+}
+button.secondary {
+  background: transparent;
+  color: var(--black);
+}
+header {
+  padding: 18px 22px;
+  border-bottom: 3px solid var(--black);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1, h2, h3, p { margin-top: 0; }
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 22px;
+}
+.panel {
+  border: 3px solid var(--black);
+  padding: 18px;
+  margin: 14px 0;
+  background: var(--orange);
+}
+.game-card {
+  border: 3px solid var(--black);
+  padding: 16px;
+  margin: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+input, textarea {
+  background: white;
+  border: 2px solid var(--black);
+  padding: 9px;
+  color: var(--black);
+  border-radius: 3px;
+  max-width: 100%;
+}
+input[type="text"], textarea { width: 100%; }
+textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+.field { margin: 12px 0; }
+.field label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.round-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.round-tabs button.active {
+  background: white;
+  color: var(--black);
+}
+.board-wrap { overflow-x: auto; }
+table.board {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 650px;
+  table-layout: fixed;
+}
+.board td {
+  border: 3px solid var(--black);
+  height: 92px;
+  text-align: center;
+  font-size: clamp(18px, 3vw, 30px);
+  font-weight: bold;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.board td:first-child {
+  width: 25%;
+  font-size: clamp(14px, 2vw, 21px);
+}
+.board td.question-cell {
+  cursor: pointer;
+  background: var(--black);
+  color: white;
+}
+.board td.question-cell:hover { background: #333; }
+.board td.used {
+  background: transparent;
+  color: var(--black);
+  cursor: default;
+}
+.question-screen {
+  text-align: center;
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+.question-text {
+  font-size: clamp(25px, 5vw, 48px);
+  font-weight: bold;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.question-image {
+  display: block;
+  max-width: min(90%, 900px);
+  max-height: 58vh;
+  object-fit: contain;
+}
+.muted { font-size: 14px; }
+.hidden { display: none !important; }
+@media (max-width: 600px) {
+  main { padding: 12px; }
+  .board td { height: 72px; padding: 4px; }
+  .game-card { align-items: flex-start; }
+}
 </style>
 </head>
 <body>
-<header><h1>МОЙ КВИЗ</h1><button class="secondary" onclick="goHome()">МОИ ИГРЫ</button></header>
-<main>
-<section id="home">
-  <div class="panel">
-    <h2>Мои игры</h2>
-    <p>Создавай игры, редактируй их и запускай на большом экране.</p>
-    <button onclick="newGame()">＋ СОЗДАТЬ НОВУЮ ИГРУ</button>
-  </div>
-  <div id="games" class="games"></div>
-</section>
-<section id="editor" class="hidden">
-  <div class="panel">
-    <div class="row"><button class="secondary" onclick="goHome()">← Назад</button><button onclick="saveGame()">СОХРАНИТЬ ИГРУ</button><button onclick="startGame()">К ИГРЕ →</button></div>
-    <div class="field"><label>Название игры</label><input id="gameName" placeholder="Например, Квиз в Стайдж"></div>
-    <p class="notice">В игре три раунда. Темы одинаковые во всех раундах, а стоимость вопросов меняется. Ответы здесь не нужны — их можно показывать отдельно в PowerPoint.</p>
-    <div id="roundTabs" class="round-tabs"></div>
-    <div id="roundEditor"></div>
-  </div>
-</section>
-<section id="play" class="hidden">
-  <div class="panel">
-    <div class="play-top">
-      <button class="secondary" onclick="goHome()">← К списку игр</button>
-      <h2 id="playName"></h2>
-      <button class="secondary" onclick="editCurrent()">РЕДАКТИРОВАТЬ</button>
-    </div>
-    <div class="row" style="margin:15px 0">
-      <label for="teamSelect"><b>Какая команда выбирает вопрос?</b></label>
-     <div style="margin-bottom:10px">
-  <label><b>Количество команд:</b></label>
-  <input id="teamCount" type="number" min="1" max="30" value="4" style="width:80px">
-</div>
-<select id="teamSelect" style="max-width:260px"></select>ff
-      <span class="small">Выбранная команда получит ×2 за правильный ответ на этот вопрос.</span>
-    </div>
-    <div id="playRoundTabs" class="round-tabs"></div>
-    <div class="board-wrap"><table class="board"><thead id="boardHead"></thead><tbody id="boardBody"></tbody></table></div>
-  </div>
-</section>
-<section id="question" class="hidden">
-  <div class="panel">
-    <div class="row"><button class="secondary" onclick="backToBoard()">← К табло</button><button onclick="markUsed()">ОТМЕТИТЬ ВОПРОС ИСПОЛЬЗОВАННЫМ</button></div>
-    <div class="question-screen">
-      <div class="meta" id="questionMeta"></div>
-      <h2 id="questionText"></h2>
-      <img id="questionImage" class="hidden" alt="Изображение к вопросу">
-      <p id="bonusInfo" class="meta"></p>
-    </div>
-  </div>
-</section>
-</main>
+
+<header>
+  <h1>КВИЗ — МОИ ИГРЫ</h1>
+  <button class="secondary" id="homeBtn">На главную</button>
+</header>
+
+<main id="app"></main>
+
 <script>
-const values=[[100,200,300,400,500],[200,400,600,800,1000],[300,600,900,1200,1500]];
-const $=id=>document.getElementById(id);
-let games=load(), current=null, editingIndex=-1, editRound=0, playRound=0, activeQuestion=null;
-function load(){try{return JSON.parse(localStorage.getItem('stageQuizGames')||'[]')}catch(e){return []}}
-function persist(){try{localStorage.setItem('stageQuizGames',JSON.stringify(games));return true}catch(e){alert('Не удалось сохранить. Возможно, изображения слишком большие. Попробуй загрузить изображение меньшего размера.');return false}}
-function page(id){['home','editor','play','question'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function goHome(){renderGames();page('home')}
-function blankGame(name='Новая игра'){
- return {name,topics:['Тема 1','Тема 2','Тема 3','Тема 4','Тема 5'],rounds:values.map((vals,ri)=>({questions:Array.from({length:5},(_,ci)=>vals.map(v=>({value:v,text:'',image:''})))})),used:[]}
+'use strict';
+
+const app = document.getElementById('app');
+const STORAGE_KEY = 'staige_quiz_games_v1';
+
+const VALUES = [
+  [100, 200, 300, 400, 500],
+  [200, 400, 600, 800, 1000],
+  [300, 600, 900, 1200, 1500]
+];
+
+let games = loadGames();
+let currentGameId = null;
+let currentRound = 0;
+
+function loadGames() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || '[]'
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
 }
-function newGame(){current=blankGame();editingIndex=-1;editRound=0;openEditor()}
-function renderGames(){
- $('games').innerHTML='';
- if(!games.length){$('games').innerHTML='<div class="panel">Пока игр нет. Нажми «Создать новую игру».</div>';return}
- games.forEach((g,i)=>{
-  const d=document.createElement('div');d.className='game-card';
-  const h=document.createElement('h3');h.textContent=g.name;
-  const p=document.createElement('p');p.textContent='3 раунда · 5 тем';
-  const row=document.createElement('div');row.className='row';
- const play=document.createElement('button');play.textContent='Играть';play.onclick=()=>{try{current=g;editingIndex=i;playRound=0;current.used=current.used||[];renderPlay();page('play')}catch(error){alert('Ошибка запуска: '+error.message);console.error(error)}};
-  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Изменить';edit.onclick=()=>{current=g;editingIndex=i;editRound=0;openEditor()};
-  const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить игру «'+g.name+'»?')){games.splice(i,1);persist();renderGames()}};
-  row.append(play,edit,del);d.append(h,p,row);$('games').append(d)
- })
+
+function persist() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(games)
+    );
+    return true;
+  } catch (error) {
+    alert('Не удалось сохранить игру. Возможно, изображения слишком большие.');
+    return false;
+  }
 }
-function openEditor(){$('gameName').value=current.name;renderRoundEditor();page('editor')}
-function renderRoundEditor(){
- $('roundTabs').innerHTML='';
- values.forEach((v,i)=>{const b=document.createElement('button');b.textContent='Раунд '+(i+1);b.className=i===editRound?'active':'';b.onclick=()=>{editRound=i;renderRoundEditor()};$('roundTabs').append(b)});
- const root=$('roundEditor');root.innerHTML='';
- const title=document.createElement('h3');title.textContent='Раунд '+(editRound+1)+' — стоимость вопросов: '+values[editRound].join(', ');root.append(title);
- for(let c=0;c<5;c++){
-  const box=document.createElement('div');box.className='category-editor';
-  const lab=document.createElement('label');lab.textContent='Тема '+(c+1);
-  const topic=document.createElement('input');topic.value=current.topics[c];topic.oninput=()=>{current.topics[c]=topic.value};box.append(lab,topic);
-  values[editRound].forEach((v,qi)=>{
-   const q=current.rounds[editRound].questions[c][qi];
-   const wrap=document.createElement('div');wrap.className='question-editor';
-   const head=document.createElement('h4');head.textContent='Вопрос за '+v+' баллов';
-   const txt=document.createElement('textarea');txt.placeholder='Напиши текст вопроса';txt.value=q.text||'';txt.oninput=()=>q.text=txt.value;
-   const file=document.createElement('input');file.type='file';file.accept='image/*';
-   const hint=document.createElement('div');hint.className='small';hint.textContent=q.image?'Изображение загружено':'Изображение не добавлено';
-   file.onchange=()=>{const f=file.files[0];if(!f)return;if(f.size>1500000){alert('Файл большой. Выбери изображение до 1,5 МБ.');file.value='';return}const r=new FileReader();r.onload=()=>{q.image=r.result;hint.textContent='Изображение загружено';};r.readAsDataURL(f)};
-   const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Убрать изображение';clear.onclick=()=>{q.image='';hint.textContent='Изображение не добавлено';file.value=''};
-   wrap.append(head,txt,file,hint,clear);box.append(wrap)
+
+function uid() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 8);
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function blankGame(name) {
+  return {
+    id: uid(),
+    name: name || 'Новая игра',
+    categories: Array.from({ length: 5 }, (_, i) => ({
+      name: 'Тема ' + (i + 1),
+      rounds: VALUES.map(row =>
+        row.map(() => ({
+          text: '',
+          image: ''
+        }))
+      )
+    })),
+    used: [[], [], []]
+  };
+}
+
+function getGame(id) {
+  return games.find(game => game.id === id);
+}
+
+function makeButton(label, action) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = action;
+  return button;
+}
+
+function showHome() {
+  currentGameId = null;
+
+  app.innerHTML = `
+    <section class="panel">
+      <h2>Мои игры</h2>
+      <p>Создавай и сохраняй свои квизы.</p>
+      <div class="actions">
+        <button id="newGame">+ Создать новую игру</button>
+        <button class="secondary" id="importBtn">
+          Импортировать игру
+        </button>
+        <input id="importFile" type="file"
+          accept="application/json" class="hidden">
+      </div>
+    </section>
+    <div id="gameList"></div>
+  `;
+
+  document.getElementById('newGame').onclick = () => {
+    const name = prompt('Название игры:', 'Новая игра');
+    if (name === null) return;
+
+    const game = blankGame(name.trim() || 'Новая игра');
+    games.push(game);
+
+    if (persist()) showEditor(game.id);
+  };
+
+  document.getElementById('importBtn').onclick = () => {
+    document.getElementById('importFile').click();
+  };
+
+  document.getElementById('importFile').onchange = importGame;
+
+  const list = document.getElementById('gameList');
+
+  if (!games.length) {
+    list.innerHTML =
+      '<p>Пока игр нет. Нажми «Создать новую игру».</p>';
+    return;
+  }
+
+  games.forEach(game => {
+    const card = document.createElement('section');
+    card.className = 'game-card';
+
+    const name = document.createElement('strong');
+    name.textContent = game.name;
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const play = makeButton('Играть', () => startGame(game.id));
+    const edit = makeButton('Изменить', () => showEditor(game.id));
+
+    const copy = makeButton('Копировать', () => {
+      const copied = JSON.parse(JSON.stringify(game));
+      copied.id = uid();
+      copied.name = game.name + ' — копия';
+      games.push(copied);
+      if (persist()) showHome();
+    });
+    copy.className = 'secondary';
+
+    const exportButton = makeButton('Экспорт', () => exportGame(game));
+    exportButton.className = 'secondary';
+
+    const remove = makeButton('Удалить', () => {
+      if (confirm('Удалить игру «' + game.name + '»?')) {
+        games = games.filter(item => item.id !== game.id);
+        persist();
+        showHome();
+      }
+    });
+    remove.className = 'secondary';
+
+    actions.append(play, edit, copy, exportButton, remove);
+    card.append(name, actions);
+    list.append(card);
   });
-  root.append(box)
- }
 }
-function saveGame(){
- current.name=$('gameName').value.trim()||'Без названия';
- if(editingIndex<0){games.push(current);editingIndex=games.length-1}else games[editingIndex]=current;
- if(persist()){alert('Игра сохранена!');goHome()}
+
+function showEditor(id) {
+  const game = getGame(id);
+  if (!game) return showHome();
+
+  app.innerHTML = `
+    <section class="panel">
+      <h2>Редактор игры</h2>
+
+      <div class="field">
+        <label for="gameName">Название игры</label>
+        <input id="gameName" type="text"
+          value="${esc(game.name)}">
+      </div>
+
+      <p>
+        В игре 3 раунда, 5 тем и по 5 вопросов
+        в каждой теме. Темы общие для всех раундов.
+      </p>
+
+      <div class="round-tabs" id="editTabs"></div>
+      <div id="editorFields"></div>
+
+      <div class="actions">
+        <button id="saveGame">Сохранить игру</button>
+        <button class="secondary" id="savePlay">
+          Сохранить и играть
+        </button>
+        <button class="secondary" id="cancelEdit">
+          Назад
+        </button>
+      </div>
+    </section>
+  `;
+
+  let selectedRound = 0;
+
+  const tabs = document.getElementById('editTabs');
+  const fields = document.getElementById('editorFields');
+
+  function draw() {
+    tabs.innerHTML = '';
+
+    VALUES.forEach((values, index) => {
+      const button = makeButton(
+        'Раунд ' + (index + 1),
+        () => {
+          collectFields();
+          selectedRound = index;
+          draw();
+        }
+      );
+
+      button.className =
+        index === selectedRound ? 'active' : 'secondary';
+
+      tabs.append(button);
+    });
+
+    fields.innerHTML = '';
+
+    game.categories.forEach((category, categoryIndex) => {
+      const section = document.createElement('section');
+      section.className = 'panel';
+
+      const topic = document.createElement('div');
+      topic.className = 'field';
+      topic.innerHTML = `
+        <label>Тема ${categoryIndex + 1}</label>
+        <input type="text" data-cat="${categoryIndex}"
+          value="${esc(category.name)}">
+      `;
+      section.append(topic);
+
+      VALUES[selectedRound].forEach((value, questionIndex) => {
+        const question =
+          category.rounds[selectedRound][questionIndex];
+
+        const block = document.createElement('div');
+        block.className = 'field';
+
+        block.innerHTML = `
+          <label>Вопрос за ${value} баллов</label>
+          <textarea data-text="${categoryIndex},${questionIndex}"
+            placeholder="Текст вопроса">${esc(question.text)}</textarea>
+
+          <label>Изображение (необязательно)</label>
+          <input type="file" accept="image/*"
+            data-image="${categoryIndex},${questionIndex}">
+
+          <small>
+            ${question.image ? 'Изображение загружено.' : ''}
+          </small>
+
+          <button type="button" class="secondary"
+            data-remove="${categoryIndex},${questionIndex}">
+            Убрать изображение
+          </button>
+        `;
+
+        section.append(block);
+      });
+
+      fields.append(section);
+    });
+
+    fields.querySelectorAll('[data-cat]').forEach(input => {
+      input.oninput = () => {
+        game.categories[Number(input.dataset.cat)].name =
+          input.value;
+      };
+    });
+
+    fields.querySelectorAll('[data-text]').forEach(input => {
+      input.oninput = () => {
+        const [categoryIndex, questionIndex] =
+          input.dataset.text.split(',').map(Number);
+
+        game.categories[categoryIndex]
+          .rounds[selectedRound][questionIndex].text =
+          input.value;
+      };
+    });
+
+    fields.querySelectorAll('[data-image]').forEach(input => {
+      input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        try {
+          const [categoryIndex, questionIndex] =
+            input.dataset.image.split(',').map(Number);
+
+          game.categories[categoryIndex]
+            .rounds[selectedRound][questionIndex].image =
+            await compressImage(file);
+
+          input.nextElementSibling.textContent =
+            'Изображение загружено.';
+        } catch (error) {
+          alert('Не получилось загрузить изображение. Попробуй другой файл.');
+        }
+      };
+    });
+
+    fields.querySelectorAll('[data-remove]').forEach(button => {
+      button.onclick = () => {
+        const [categoryIndex, questionIndex] =
+          button.dataset.remove.split(',').map(Number);
+
+        game.categories[categoryIndex]
+          .rounds[selectedRound][questionIndex].image = '';
+
+        draw();
+      };
+    });
+  }
+
+  function collectFields() {
+    const nameInput = document.getElementById('gameName');
+    if (nameInput) {
+      game.name = nameInput.value.trim() || 'Без названия';
+    }
+  }
+
+  function save() {
+    collectFields();
+    return persist();
+  }
+
+  draw();
+
+  document.getElementById('saveGame').onclick = () => {
+    if (save()) showHome();
+  };
+
+  document.getElementById('savePlay').onclick = () => {
+    if (save()) startGame(game.id);
+  };
+
+  document.getElementById('cancelEdit').onclick = showHome;
 }
-function startGame(){
- current.name=$('gameName').value.trim()||'Без названия';
- if(editingIndex<0){games.push(current);editingIndex=games.length-1}else games[editingIndex]=current;
- if(!persist())return;playRound=0;renderPlay();page('play')
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onerror = reject;
+
+    reader.onload = () => {
+      const image = new Image();
+
+      image.onerror = reject;
+
+      image.onload = () => {
+        const maxSize = 1200;
+        const scale = Math.min(
+          1,
+          maxSize / Math.max(image.width, image.height)
+        );
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+
+        const context = canvas.getContext('2d');
+        context.drawImage(
+          image,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+
+      image.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
 }
-function addRoundTabs(target,active,handler){
- $(target).innerHTML='';
- values.forEach((v,i)=>{const b=document.createElement('button');b.textContent='Раунд '+(i+1);b.className=i===active?'active':'';b.onclick=()=>handler(i);$(target).append(b)})
+
+function startGame(id) {
+  const game = getGame(id);
+  if (!game) return showHome();
+
+  currentGameId = id;
+  currentRound = 0;
+
+  if (!Array.isArray(game.used)) {
+    game.used = [[], [], []];
+  }
+
+  showBoard();
 }
-function renderPlay(){
- $('playName').textContent=current.name;
-  const teamCount=Math.max(1,Math.min(30,Number($('teamCount').value)||4));
-const oldTeam=$('teamSelect').value;
-$('teamSelect').innerHTML='';
-for(let i=1;i<=teamCount;i++){
- const option=document.createElement('option');
- option.value='Команда '+i;
- option.textContent='Команда '+i;
- $('teamSelect').append(option);
+
+function showBoard() {
+  const game = getGame(currentGameId);
+  if (!game) return showHome();
+
+  app.innerHTML = `
+    <section>
+      <h2>${esc(game.name)}</h2>
+
+      <div class="round-tabs" id="roundTabs"></div>
+
+      <div class="board-wrap">
+        <table class="board">
+          <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+
+      <div class="actions" style="margin-top:18px">
+        <button class="secondary" id="homeFromBoard">
+          К списку игр
+        </button>
+
+        <button id="nextRound">
+          ${currentRound === 2 ? 'Завершить игру' : 'Следующий раунд'}
+        </button>
+      </div>
+    </section>
+  `;
+
+  const tabs = document.getElementById('roundTabs');
+
+  VALUES.forEach((values, index) => {
+    const button = makeButton(
+      'Раунд ' + (index + 1),
+      () => {
+        currentRound = index;
+        showBoard();
+      }
+    );
+
+    button.className =
+      index === currentRound ? 'active' : 'secondary';
+
+    tabs.append(button);
+  });
+
+  const body = document.getElementById('boardBody');
+
+  game.categories.forEach((category, categoryIndex) => {
+    const row = document.createElement('tr');
+
+    const topic = document.createElement('td');
+    topic.textContent =
+      category.name || 'Тема ' + (categoryIndex + 1);
+
+    row.append(topic);
+
+    VALUES[currentRound].forEach((value, questionIndex) => {
+      const cell = document.createElement('td');
+      const key = categoryIndex + '-' + questionIndex;
+
+      const used = (game.used[currentRound] || []).includes(key);
+
+      cell.className = 'question-cell' + (used ? ' used' : '');
+      cell.textContent = used ? '✓' : value;
+
+      if (!used) {
+        cell.onclick = () => {
+          showQuestion(categoryIndex, questionIndex);
+        };
+      }
+
+      row.append(cell);
+    });
+
+    body.append(row);
+  });
+
+  document.getElementById('homeFromBoard').onclick = showHome;
+
+  document.getElementById('nextRound').onclick = () => {
+    if (currentRound < 2) {
+      currentRound++;
+      showBoard();
+    } else if (confirm('Вернуться к списку игр?')) {
+      showHome();
+    }
+  };
 }
-if(oldTeam && Number(oldTeam.replace('Команда ',''))<=teamCount){
- $('teamSelect').value=oldTeam;
+
+function showQuestion(categoryIndex, questionIndex) {
+  const game = getGame(currentGameId);
+  const question =
+    game.categories[categoryIndex].rounds[currentRound][questionIndex];
+
+  const value = VALUES[currentRound][questionIndex];
+
+  app.innerHTML = `
+    <section class="question-screen">
+      <div class="muted">
+        ${esc(game.categories[categoryIndex].name)}
+        · ${value} баллов
+      </div>
+
+      <div class="question-text" id="questionText"></div>
+
+      <img id="questionImage"
+        class="question-image hidden"
+        alt="Изображение к вопросу">
+
+      <div class="actions">
+        <button id="markQuestion">
+          Отметить вопрос использованным
+        </button>
+
+        <button class="secondary" id="backBoard">
+          Назад к табло
+        </button>
+      </div>
+    </section>
+  `;
+
+  document.getElementById('questionText').textContent =
+    question.text || '';
+
+  const image = document.getElementById('questionImage');
+
+  if (question.image) {
+    image.src = question.image;
+    image.classList.remove('hidden');
+  }
+
+  document.getElementById('backBoard').onclick = showBoard;
+
+  document.getElementById('markQuestion').onclick = () => {
+    const used = game.used[currentRound] ||
+      (game.used[currentRound] = []);
+
+    const key = categoryIndex + '-' + questionIndex;
+
+    if (!used.includes(key)) used.push(key);
+
+    if (persist()) showBoard();
+  };
 }
-  function renderPlay(){
- $('playName').textContent=current.name;
-  const teamCount=Math.max(1,Math.min(30,Number($('teamCount').value)||4));
-const oldTeam=$('teamSelect').value;
-$('teamSelect').innerHTML='';
-for(let i=1;i<=teamCount;i++){
- const option=document.createElement('option');
- option.value='Команда '+i;
- option.textContent='Команда '+i;
- $('teamSelect').append(option);
+
+function exportGame(game) {
+  const blob = new Blob(
+    [JSON.stringify(game, null, 2)],
+    { type: 'application/json' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download =
+    (game.name || 'quiz').replace(/[^\p{L}\p{N}_-]+/gu, '_') +
+    '.json';
+
+  link.click();
+  URL.revokeObjectURL(url);
 }
-if(oldTeam && Number(oldTeam.replace('Команда ',''))<=teamCount){
- $('teamSelect').value=oldTeam;
+
+function importGame(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const game = JSON.parse(reader.result);
+
+      const valid =
+        game &&
+        Array.isArray(game.categories) &&
+        game.categories.length === 5 &&
+        game.categories.every(category =>
+          Array.isArray(category.rounds) &&
+          category.rounds.length === 3 &&
+          category.rounds.every(round =>
+            Array.isArray(round) && round.length === 5
+          )
+        );
+
+      if (!valid) throw new Error('Неверный формат');
+
+      game.id = uid();
+      game.used = [[], [], []];
+      game.name =
+        (game.name || 'Импортированная игра') + ' — импорт';
+
+      games.push(game);
+
+      if (persist()) showHome();
+    } catch (error) {
+      alert('Файл не похож на игру, созданную этим конструктором.');
+    }
+  };
+
+  reader.readAsText(file);
+  event.target.value = '';
 }
- addRoundTabs('playRoundTabs',playRound,i=>{playRound=i;renderPlay()});
- const head=$('boardHead');head.innerHTML='';const tr=document.createElement('tr');
- const blank=document.createElement('th');blank.textContent='';tr.append(blank);
- values[playRound].forEach(v=>{const th=document.createElement('th');th.textContent=v;tr.append(th)});head.append(tr);
- const body=$('boardBody');body.innerHTML='';
- for(let c=0;c<5;c++){
-  const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=current.topics[c]||('Тема '+(c+1));tr.append(th);
-  for(let qi=0;qi<5;qi++){
-   const td=document.createElement('td');const key=playRound+'-'+c+'-'+qi;const used=(current.used||[]).includes(key);
-   if(used){td.className='used';td.textContent='✓'}else{const b=document.createElement('button');b.textContent=values[playRound][qi];b.onclick=()=>openQuestion(c,qi);td.append(b)}
-   tr.append(td)
-  }body.append(tr)
- }
-}
-function openQuestion(c,qi){
- const q=current.rounds[playRound].questions[c][qi];activeQuestion={round:playRound,category:c,index:qi,key:playRound+'-'+c+'-'+qi,team:$('teamSelect').value,value:values[playRound][qi]};
- $('questionMeta').textContent=(current.topics[c]||'Тема')+' · '+activeQuestion.value+' баллов';f
- $('questionText').textContent=q.text||'Текст вопроса пока не добавлен';
- const img=$('questionImage');if(q.image){img.src=q.image;img.classList.remove('hidden')}else{img.removeAttribute('src');img.classList.add('hidden')}
- $('bonusInfo').textContent='Вопрос выбрала команда: '+activeQuestion.team+' · при правильном ответе ей начисляется ×2';
- page('question')
-}
-function markUsed(){
- if(!activeQuestion)return;
- current.used=current.used||[];if(!current.used.includes(activeQuestion.key))current.used.push(activeQuestion.key);
- current.lastChoice={key:activeQuestion.key,team:activeQuestion.team,value:activeQuestion.value};
- persist();renderPlay();page('play')
-}
-function backToBoard(){page('play')}
-function editCurrent(){editingIndex=games.indexOf(current);editRound=0;openEditor()}
-renderGames();
+
+document.getElementById('homeBtn').onclick = showHome;
+
+showHome();
 </script>
 </body>
 </html>
