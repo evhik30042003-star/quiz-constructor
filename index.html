@@ -102,7 +102,7 @@ function home(){saveData();page('home');renderGames()}
 function createQuestion(points){return {points:points,question:'',answer:''}}
 function createRound(name){
  return {name:name,categories:[
- {name:'Категория 1':[100,200,300,400,500].map(createQuestion)},
+ {name:'Категория 1',questions:[100,200,300,400,500].map(createQuestion)},
  {name:'Категория 2',questions:[100,200,300,400,500].map(createQuestion)},
  {name:'Категория 3',questions:[100,200,300,400,500].map(createQuestion)},
  {name:'Категория 4',questions:[100,200,300,400,500].map(createQuestion)},
