@@ -76,9 +76,11 @@ textarea{min-height:75px;resize:vertical}
     </div>
     <div class="row" style="margin:15px 0">
       <label for="teamSelect"><b>Какая команда выбирает вопрос?</b></label>
-      <select id="teamSelect" style="max-width:260px">
-        <option>Команда 1</option><option>Команда 2</option><option>Команда 3</option><option>Команда 4</option>
-      </select>
+     <div style="margin-bottom:10px">
+  <label><b>Количество команд:</b></label>
+  <input id="teamCount" type="number" min="1" max="30" value="4" style="width:80px">
+</div>
+<select id="teamSelect" style="max-width:260px"></select>ff
       <span class="small">Выбранная команда получит ×2 за правильный ответ на этот вопрос.</span>
     </div>
     <div id="playRoundTabs" class="round-tabs"></div>
@@ -163,6 +165,32 @@ function addRoundTabs(target,active,handler){
 }
 function renderPlay(){
  $('playName').textContent=current.name;
+  const teamCount=Math.max(1,Math.min(30,Number($('teamCount').value)||4));
+const oldTeam=$('teamSelect').value;
+$('teamSelect').innerHTML='';
+for(let i=1;i<=teamCount;i++){
+ const option=document.createElement('option');
+ option.value='Команда '+i;
+ option.textContent='Команда '+i;
+ $('teamSelect').append(option);
+}
+if(oldTeam && Number(oldTeam.replace('Команда ',''))<=teamCount){
+ $('teamSelect').value=oldTeam;
+}
+  function renderPlay(){
+ $('playName').textContent=current.name;
+  const teamCount=Math.max(1,Math.min(30,Number($('teamCount').value)||4));
+const oldTeam=$('teamSelect').value;
+$('teamSelect').innerHTML='';
+for(let i=1;i<=teamCount;i++){
+ const option=document.createElement('option');
+ option.value='Команда '+i;
+ option.textContent='Команда '+i;
+ $('teamSelect').append(option);
+}
+if(oldTeam && Number(oldTeam.replace('Команда ',''))<=teamCount){
+ $('teamSelect').value=oldTeam;
+}
  addRoundTabs('playRoundTabs',playRound,i=>{playRound=i;renderPlay()});
  const head=$('boardHead');head.innerHTML='';const tr=document.createElement('tr');
  const blank=document.createElement('th');blank.textContent='';tr.append(blank);
@@ -179,7 +207,7 @@ function renderPlay(){
 }
 function openQuestion(c,qi){
  const q=current.rounds[playRound].questions[c][qi];activeQuestion={round:playRound,category:c,index:qi,key:playRound+'-'+c+'-'+qi,team:$('teamSelect').value,value:values[playRound][qi]};
- $('questionMeta').textContent=(current.topics[c]||'Тема')+' · '+activeQuestion.value+' баллов';
+ $('questionMeta').textContent=(current.topics[c]||'Тема')+' · '+activeQuestion.value+' баллов';f
  $('questionText').textContent=q.text||'Текст вопроса пока не добавлен';
  const img=$('questionImage');if(q.image){img.src=q.image;img.classList.remove('hidden')}else{img.removeAttribute('src');img.classList.add('hidden')}
  $('bonusInfo').textContent='Вопрос выбрала команда: '+activeQuestion.team+' · при правильном ответе ей начисляется ×2';
