@@ -165,7 +165,7 @@ function renderPlay(){
  $('playName').textContent=current.name;
  addRoundTabs('playRoundTabs',playRound,i=>{playRound=i;renderPlay()});
  const head=$('boardHead');head.innerHTML='';const tr=document.createElement('tr');
- const blank=document.createElement('th');blank.textContent='';tr.append(blank);f
+ const blank=document.createElement('th');blank.textContent='';tr.append(blank);
  values[playRound].forEach(v=>{const th=document.createElement('th');th.textContent=v;tr.append(th)});head.append(tr);
  const body=$('boardBody');body.innerHTML='';
  for(let c=0;c<5;c++){
