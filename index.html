@@ -1,105 +1,80 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мой Квиз — Конструктор игр</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #171717;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      background: #f47721;
-      color: #111;
-      padding: 25px 7%;
-      font-size: 25px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    main {
-      max-width: 1000px;
-      margin: 70px auto;
-      padding: 20px;
-      text-align: center;
-    }
-
-    h1 {
-      font-size: clamp(36px, 7vw, 65px);
-      margin-bottom: 15px;
-      color: #f47721;
-    }
-
-    .subtitle {
-      color: #aaa;
-      font-size: 18px;
-      margin-bottom: 45px;
-    }
-
-    button {
-      background: #f47721;
-      color: #111;
-      border: none;
-      border-radius: 8px;
-      padding: 18px 35px;
-      font-size: 19px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #ff984c;
-    }
-
-    .games {
-      margin-top: 55px;
-      padding: 30px;
-      border: 1px solid #444;
-      border-radius: 12px;
-      color: #aaa;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой Квиз</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:white;font-family:Arial,sans-serif}
+header{background:#f47721;color:#111;padding:24px 7%;font-size:25px;font-weight:900;letter-spacing:2px}
+main{max-width:950px;margin:65px auto;padding:20px}
+h1{color:#f47721;font-size:48px}
+.subtitle{color:#aaa;font-size:18px}
+button{background:#f47721;color:#111;border:0;border-radius:7px;padding:14px 22px;font-weight:bold;font-size:16px;cursor:pointer}
+button:hover{background:#ff984c}
+.games{margin-top:40px}
+.game{background:#292929;border:1px solid #444;border-radius:9px;padding:18px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.delete{background:#444;color:white}
+.empty{color:#999;margin-top:25px}
+max-width:600px{h1{font-size:34px}.game{flex-wrap:wrap}}
+</style>
 </head>
 <body>
+<header>МОЙ КВИЗ</header>
+<main>
+<h1>ТВОЯ ИГРА. ТВОИ ПРАВИЛА.</h1>
+<p class="subtitle">Создавай собственные квизы и проводи игры</p>
+<button onclick="createGame()">+ СОЗДАТЬ НОВУЮ ИГРУ</button>
+<section class="games">
+<h2>МОИ ИГРЫ</h2>
+<div id="gamesList"></div>
+</section>
+</main>
+<script>
+let games=JSON.parse(localStorage.getItem("myQuizGames")||"[]");
 
-  <header>МОЙ КВИЗ</header>
+function saveGames(){
+ localStorage.setItem("myQuizGames",JSON.stringify(games));
+}
 
-  <main>
-    <h1>ТВОЯ ИГРА. ТВОИ ПРАВИЛА.</h1>
+function showGames(){
+ const list=document.getElementById("gamesList");
+ list.innerHTML="";
+ if(games.length===0){
+  list.innerHTML='<p class="empty">Пока игр нет. Создай свою первую игру!</p>';
+  return;
+ }
+ games.forEach((game,index)=>{
+  const card=document.createElement("div");
+  card.className="game";
+  const name=document.createElement("strong");
+  name.textContent="🎮 "+game.name;
+  const remove=document.createElement("button");
+  remove.className="delete";
+  remove.textContent="Удалить";
+  remove.onclick=()=>deleteGame(index);
+  card.append(name,remove);
+  list.appendChild(card);
+ });
+}
 
-    <p class="subtitle">
-      Создавай собственные квизы и проводи игры
-    </p>
+function createGame(){
+ const name=prompt("Как назовём новую игру?");
+ if(!name||!name.trim())return;
+ games.push({name:name.trim(),rounds:[]});
+ saveGames();
+ showGames();
+}
 
-    <button onclick="createGame()">
-      + СОЗДАТЬ НОВУЮ ИГРУ
-    </button>
+function deleteGame(index){
+ if(!confirm("Удалить эту игру?"))return;
+ games.splice(index,1);
+ saveGames();
+ showGames();
+}
 
-    <div class="games" id="games">
-      Здесь будут храниться твои игры
-    </div>
-  </main>
-
-  <script>
-    function createGame() {
-      const name = prompt("Как назовём новую игру?");
-
-      if (name && name.trim()) {
-        const game = document.createElement("p");
-        game.textContent = "🎮 " + name.trim();
-        document.getElementById("games").appendChild(game);
-      }
-    }
-  </script>
-
+showGames();
+</script>
 </body>
 </html>
