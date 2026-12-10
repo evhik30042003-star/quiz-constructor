@@ -2,223 +2,228 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Мой квиз — конструктор игр</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой квиз</title>
 <style>
-:root{--orange:#ff8a00;--yellow:#ffb000;--black:#171717;--gray:#292929}
 *{box-sizing:border-box}
-body{margin:0;background:#292929;color:white;font-family:Arial,sans-serif}
-header{background:var(--orange);color:#171717;padding:18px 5%;font-weight:900;letter-spacing:2px}
-main{max-width:1100px;margin:35px auto;padding:20px}
-h1,h2,h3{margin-top:0}
-button{border:0;border-radius:7px;padding:12px 18px;font-weight:bold;cursor:pointer;background:var(--orange);color:#171717}
-button:hover{filter:brightness(1.1)}
-button.secondary{background:#444;color:white}
-button.danger{background:#b92e20;color:white}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #555;border-radius:6px;background:#171717;color:white;font:inherit}
-textarea{min-height:90px;resize:vertical}
-label{font-size:14px;color:#ddd}
-.card{background:#353535;border:1px solid #555;border-radius:12px;padding:22px;margin:18px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1}
-.small{font-size:13px;color:#bbb}
+body{margin:0;background:#191919;color:white;font-family:Arial,sans-serif}
+header{background:#ff8500;color:#111;padding:24px 6%;font-size:26px;font-weight:900}
+main{max-width:1000px;margin:50px auto;padding:20px}
+h1{color:#ff8500;font-size:clamp(32px,6vw,58px)}
+button{border:0;border-radius:7px;padding:14px 20px;background:#ff8500;color:#111;font-weight:bold;cursor:pointer;font-size:15px}
+button:hover{background:#ffa333}
+.secondary{background:#444;color:white}
+.danger{background:#a83220;color:white}
+input,textarea{width:100%;padding:12px;margin:8px 0 16px;background:#252525;border:1px solid #555;color:white;border-radius:6px;font-size:16px}
+textarea{min-height:90px}
+.card{background:#292929;padding:20px;border:1px solid #444;border-radius:10px;margin:18px 0}
+.game{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.muted{color:#aaa}
 .hidden{display:none!important}
-.game-card{display:flex;justify-content:space-between;align-items:center;gap:15px}
-.category-editor{border:1px solid #555;border-radius:9px;padding:15px;margin:15px 0}
-.question-editor{background:#242424;padding:12px;border-radius:8px;margin:10px 0}
-.board{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(120px,1fr));gap:8px;margin-top:20px}
-.board-head{background:#171717;color:var(--orange);padding:18px 8px;text-align:center;font-weight:900;overflow-wrap:anywhere}
-.cell{background:var(--orange);color:#171717;min-height:85px;font-size:25px;font-weight:900}
-.cell.used{background:#555;color:#aaa}
-.screen-question{background:var(--orange);color:#171717;padding:50px 25px;border-radius:12px;text-align:center;margin:25px 0;font-size:clamp(22px,4vw,42px);font-weight:900}
-.answer{background:#171717;color:white;padding:25px;border-radius:10px;font-size:24px;text-align:center}
-.pill{display:inline-block;background:#555;border-radius:20px;padding:6px 12px;font-size:12px}
-max-width:650px{main{padding:12px}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.game-card{align-items:flex-start;flex-direction:column}.cell{min-height:65px}}
+.round{padding:18px;border:1px solid #555;border-radius:9px;margin:15px 0}
+.question{background:#ff8500;color:#111;text-align:center;padding:35px 20px;font-size:30px;font-weight:bold;border-radius:10px;margin:20px 0}
+.answer{background:#111;padding:25px;text-align:center;font-size:24px;border-radius:8px}
+.board{display:grid;grid-template-columns:repeat(var(--cols),minmax(100px,1fr));gap:7px;margin:20px 0}
+.head{background:#111;color:#ff8500;text-align:center;padding:15px 5px;font-weight:bold;overflow-wrap:anywhere}
+.cell{min-height:75px;font-size:23px}
+.cell:disabled{background:#555;color:#aaa}
+max-width:600px{.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>МОЙ КВИЗ</header>
 <main>
 <section id="home">
-  <h1>ТВОЯ ИГРА. ТВОИ ПРАВИЛА.</h1>
-  <p class="small">Создавай собственные квизы и проводи игры.</p>
-  <button onclick="newGame()">+ СОЗДАТЬ НОВУЮ ИГРУ</button>
-  <h2 style="margin-top:35px">МОИ ИГРЫ</h2>
-  <div id="gamesList"></div>
+<h1>ТВОЯ ИГРА. ТВОИ ПРАВИЛА.</h1>
+<p class="muted">Твой личный конструктор интеллектуальных игр.</p>
+<button onclick="createGame()">+ СОЗДАТЬ НОВУЮ ИГРУ</button>
+<h2 style="margin-top:45px">МОИ ИГРЫ</h2>
+<div id="gamesList"></div>
 </section>
 
 <section id="editor" class="hidden">
-  <button class="secondary" onclick="goHome()">← К МОИМ ИГРАМ</button>
-  <div class="card">
-    <h2>Настройки игры</h2>
-    <label>Название игры</label>
-    <input id="gameName" placeholder="Например: Большой квиз">
-    <label>Описание (необязательно)</label>
-    <input id="gameDescription" placeholder="Описание игры">
-    <div class="row">
-      <button onclick="addRound()">+ ДОБАВИТЬ РАУНД</button>
-      <button class="secondary" onclick="saveGame()">СОХРАНИТЬ ИГРУ</button>
-    </div>
-  </div>
-  <div id="roundsEditor"></div>
-  <div class="card">
-    <button onclick="saveGame()">СОХРАНИТЬ ИЗМЕНЕНИЯ</button>
-    <button class="secondary" onclick="startGame()">ОТКРЫТЬ ИГРОВОЕ ТАБЛО</button>
-  </div>
+<button class="secondary" onclick="home()">← НАЗАД</button>
+<div class="card">
+<h2>Настройки игры</h2>
+<label>Название игры</label>
+<input id="gameName">
+<label>Описание</label>
+<input id="gameDescription">
+<button onclick="addRound()">+ ДОБАВИТЬ РАУНД</button>
+</div>
+<div id="rounds"></div>
+<div class="card">
+<button onclick="saveGame()">СОХРАНИТЬ ИГРУ</button>
+<button onclick="playGame()">ОТКРЫТЬ ТАБЛО</button>
+</div>
 </section>
 
 <section id="play" class="hidden">
-  <div class="row">
-    <button class="secondary" onclick="goHome()">← К СПИСКУ ИГР</button>
-    <button class="secondary" onclick="backToEditor()">РЕДАКТОР</button>
-  </div>
-  <h1 id="playTitle"></h1>
-  <div id="roundTabs" class="row"></div>
-  <div id="board"></div>
-  <div id="questionArea" class="hidden">
-    <div id="questionText" class="screen-question"></div>
-    <div class="card">
-      <label>Какая команда выбрала вопрос?</label>
-      <input id="choosingTeam" placeholder="Например: Команда №1">
-      <p class="small">Эта команда получит право на бонус ×2 при
-
-
-правильном ответе.</p>
-      <button onclick="showAnswer()">ПОКАЗАТЬ ПРАВИЛЬНЫЙ ОТВЕТ</button>
-      <div id="answerArea" class="hidden">
-        <h3 style="margin-top:20px">Правильный ответ</h3>
-        <div class="answer" id="answerText"></div>
-        <p id="bonusInfo" class="small"></p>
-      </div>
-      <button class="secondary" style="margin-top:15px" onclick="closeQuestion()">ВЕРНУТЬСЯ К ТАБЛО</button>
-    </div>
-  </div>
+<button class="secondary" onclick="home()">← К ИГРАМ</button>
+<button class="secondary" onclick="editCurrent()">РЕДАКТОР</button>
+<h1 id="playName"></h1>
+<div id="board"></div>
+<div id="questionBox" class="hidden">
+<div class="question" id="questionText"></div>
+<div class="card">
+<label>Команда, выбравшая вопрос</label>
+<input id="team" placeholder="Название команды">
+<button onclick="revealAnswer()">ПОКАЗАТЬ ОТВЕТ</button>
+<div id="answerBox" class="hidden">
+<h3>Правильный ответ:</h3>
+<div class="answer" id="answerText"></div>
+<p id="bonus" class="muted"></p>
+</div>
+<button class="secondary" onclick="closeQuestion()">ЗАКРЫТЬ ВОПРОС</button>
+</div>
+</div>
 </section>
 </main>
-
 <script>
-let games=JSON.parse(localStorage.getItem('quizGames')||'[]');
-let current=null,roundIndex=0,selectedQuestion=null;
+let games=[];
+try{games=JSON.parse(localStorage.getItem('myQuizGames')||'[]')}catch(e){games=[]}
+let current=null,roundNumber=0,chosen=null;
 
-function persist(){localStorage.setItem('quizGames',JSON.stringify(games))}
-function show(id){
- ['home','editor','play'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+function saveData(){
+ try{localStorage.setItem('myQuizGames',JSON.stringify(games))}
+ catch(e){alert('Не удалось сохранить данные браузера')}
 }
-function goHome(){persist();show('home');renderGames()}
-function newGame(){
- current={id:Date.now(),name:'Новая игра',description:'',rounds:[],used:[]};
- current.rounds.push(makeRound('Раунд 1'));
- renderEditor();show('editor');
+function safe(s){
+ return String(s??'').replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'''}[c]
+ })
 }
-function makeRound(name){
- return {name,categories:[
-  {name:'Категория 1',questions:[makeQuestion(100),makeQuestion(200),makeQuestion(300),makeQuestion(400),makeQuestion(500)]},
-  {name:'Категория 2',questions:[makeQuestion(100),makeQuestion(200),makeQuestion(300),makeQuestion(400),makeQuestion(500)]},
-  {name:'Категория 3',questions:[makeQuestion(100),makeQuestion(200),makeQuestion(300),makeQuestion(400),makeQuestion(500)]},
-  {name:'Категория 4',questions:[makeQuestion(100),makeQuestion(200),makeQuestion(300),makeQuestion(400),makeQuestion(500)]},
-  {name:'Категория 5',questions:[makeQuestion(100),makeQuestion(200),makeQuestion(300),makeQuestion(400),makeQuestion(500)]}
- ]};
+function page(id){
+ ['home','editor','play'].forEach(function(x){
+ document.getElementById(x).classList.toggle('hidden',x!==id)
+ })
 }
-function makeQuestion(points){return {points,question:'',answer:''}}
+function home(){saveData();page('home');renderGames()}
+function createQuestion(points){return {points:points,question:'',answer:''}}
+function createRound(name){
+ return {name:name,categories:[
+ {name:'Категория 1':[100,200,300,400,500].map(createQuestion)},
+ {name:'Категория 2',questions:[100,200,300,400,500].map(createQuestion)},
+ {name:'Категория 3',questions:[100,200,300,400,500].map(createQuestion)},
+ {name:'Категория 4',questions:[100,200,300,400,500].map(createQuestion)},
+ {name:'Категория 5',questions:[100,200,300,400,500].map(createQuestion)}
+ ]}
+}
+function createGame(){
+ let name=prompt('Как назовём новую игру?');
+ if(!name||!name.trim())return;
+ current={id:Date.now(),name:name.trim(),description:'',rounds:[createRound('Раунд 1')],used:[]};
+ games.push(current);saveData();openEditor()
+}
 function renderGames(){
- const el=document.getElementById('gamesList');
- if(!games.length){el.innerHTML='<p class="small">Пока игр нет. Создай свою первую игру!</p>';return}
- el.innerHTML=games.map(g=>`<div class="card game-card"><div><b>${esc(g.name)}</b><p class="small">${esc(g.description||'Без описания')} · ${g.rounds.length} раунд(ов)</p></div><div class="row"><button onclick="editGame(${g.id})">ОТКРЫТЬ</button><button class="danger" onclick="deleteGame(${g.id})">УДАЛИТЬ</button></div></div>`).join('');
+ let el=document.getElementById('gamesList');
+ el.innerHTML='';
+ if(!games.length){el.innerHTML='<p class="muted">Пока игр нет. Создай свою первую игру!</p>';return}
+ games.forEach(function(g){
+ let card=document.createElement('div');card.className='card game';
+ let title=document.createElement('div');
+ let b=document.createElement('b');b.textContent=g.name;
+ let p=document.createElement('p');p.className='muted';p.textContent=(g.rounds||[]).length+' раундов';
+ title.append(b,p);
+ let actions=document.createElement('div');
+ let edit=document.createElement('button');edit.textContent='ОТКРЫТЬ';
+ edit.onclick=function(){current=g;openEditor()};
+ let del=document.createElement('button');del.textContent='УДАЛИТЬ';del.className='danger';
+ del.onclick=function(){if(confirm('Удалить игру?')){games=games.filter(x=>x.id!==g.id);saveData();renderGames()}};
+ actions.append(edit,del);card.append(title,actions);el.append(card)
+ })
 }
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'''}[c]))}
-function deleteGame(id){if(confirm('Удалить эту игру?')){games=games.filter(g=>g.id!==id);persist();renderGames()}}
-function editGame(id){current=games.find(g=>g.id===id);renderEditor();show('editor')}
-function renderEditor(){
+function openEditor(){
  document.getElementById('gameName').value=current.name;
  document.getElementById('gameDescription').value=current.description||'';
- const root=document.getElementById('roundsEditor');
- root.innerHTML=current.rounds.map((r,ri)=>`
- <div class="card">
-  <div class="row"><h2>Раунд ${ri+1}</h2><button class="danger" onclick="removeRound(${ri})">УДАЛИТЬ РАУНД</button></div>
-  <label>Название раунда</label>
-  <input value="${esc(r.name)}" onchange="current.rounds[${ri}].name=this.value">
-  ${r.categories.map((c,ci)=>`
-   <div class="category-editor">
-    <label>Название категории</label>
-    <input value="${esc(c.name)}" onchange="current.rounds[${ri}].categories[${ci}].name=this.value">
-    ${c.questions.map((q,qi)=>`
-     <div class="question-editor">
-      <b>Вопрос за ${q.points} баллов</b>
-      <label>Текст вопроса</label>
-      <textarea onchange="current.rounds[${ri}].categories[${ci}].questions[${qi}].question=this.value">${esc(q.question)}</textarea>
-      <label>Правильный ответ</label>
-      <input value="${esc(q.answer)}" onchange="current.rounds[${ri}].categories[${ci}].questions[${qi}].answer=this.value">
-     </div>`).join('')}
-   </div>`).join('')}
-  <button class="secondary" onclick="addCategory(${ri})">+ ДОБАВИТЬ КАТЕГОРИЮ</button>
- </div>`).join('');
+ renderRounds();page('editor')
 }
-function addRound(){current.rounds.push(makeRound('Раунд '+(current.rounds.length+1)));renderEditor()}
-function removeRound(i){if(confirm('Удалить раунд?')){current.rounds.s
-
-
-plice(i,1);renderEditor()}}
-function addCategory(ri){
- current.rounds[ri].categories.push({name:'Новая категория',questions:[100,200,300,400,500].map(makeQuestion)});
- renderEditor();
+function addRound(){
+ current.rounds.push(createRound('Раунд '+(current.rounds.length+1)));
+ renderRounds()
+}
+function renderRounds(){
+ let root=document.getElementById('rounds');root.innerHTML='';
+ current.rounds.forEach(function(r,ri){
+ let section=document.createElement('div');section.className='card';
+ let heading=document.createElement('h2');heading.textContent='Раунд '+(ri+1);
+ section.append(heading);
+ let name=document.createElement('input');name.value=r.name;
+ name.onchange=function(){r.name=name.value};
+ section.append(name);
+ r.categories.forEach(function(c,ci){
+ let cat=document.createElement('div');cat.className='round';
+ let ch=document.createElement('h3');ch.textContent='Категория '+(ci+1);cat.append(ch);
+ let cn=document.createElement('input');cn.value=c.name;
+ cn.onchange=function(){c.name=cn.value};cat.append(cn);
+ c.questions.forEach(function(q,qi){
+ let qbox=document.createElement('div');qbox.className='round';
+ let label=document.createElement('b');label.textContent='Вопрос за '+q.points; qbox.append(label);
+ let question=document.createElement('textarea');question.placeholder='Текст вопроса';question.value=q.question;
+ question.onchange=function(){q.question=question.value};qbox.append(question);
+ let answer=document.createElement('input');answer.placeholder='Правильный ответ';answer.value=q.answer;
+ answer.onchange=function(){q.answer=answer.value};qbox.append(answer);
+ cat.append(qbox)
+ });
+ section.append(cat)
+ });
+ let remove=document.createElement('button');remove.textContent='УДАЛИТЬ РАУНД';remove.className='danger';
+ remove.onclick=function(){if(confirm('Удалить раунд?')){current.rounds.splice(ri,1);renderRounds()}};
+ section.append(remove);root.append(section)
+ })
 }
 function saveGame(){
  current.name=document.getElementById('gameName').value.trim()||'Моя игра';
  current.description=document.getElementById('gameDescription').value.trim();
- const i=games.findIndex(g=>g.id===current.id);
- if(i<0)games.push(current);else games[i]=current;
- persist();alert('Игра сохранена!');
+ saveData();alert('Игра сохранена!')
 }
-function startGame(){
- saveGame();roundIndex=0;selectedQuestion=null;
- document.getElementById('playTitle').textContent=current.name;
- show('play');renderBoard();
+function playGame(){
+ saveGame();roundNumber=0;current.used=current.used||[];
+ document.getElementById('playName').textContent=current.name;
+ page('play');renderBoard()
 }
-function backToEditor(){renderEditor();show('editor')}
+function editCurrent(){openEditor()}
 function renderBoard(){
- const tabs=document.getElementById('roundTabs');
- tabs.innerHTML=current.rounds.map((r,i)=>`<button class="${i===roundIndex?'':'secondary'}" onclick="roundIndex=${i};renderBoard()"> ${esc(r.name)} </button>`).join('');
- const r=current.rounds[roundIndex];
- if(!r){document.getElementById('board').innerHTML='Нет раундов';return}
- let html='<div class="board" style="--cols:'+r.categories.length+'">';
- r.categories.forEach((c,ci)=>{
-  html+=`<div class="board-head">${esc(c.name)}</div>`;
- });
+ let root=document.getElementById('board');root.innerHTML='';
+ let r=current.rounds[roundNumber];
+ if(!r){root.textContent='Добавь раунд в редакторе';return}
+ let board=document.createElement('div');board.className='board';
+ board.style.setProperty('--cols',r.categories.length);
+ r.categories.forEach(function(c){let h=document.createElement('div');h.className='head';h.textContent=c.name;board.append(h)});
  for(let qi=0;qi<5;qi++){
-  r.categories.forEach((c,ci)=>{
-   const key=roundIndex+'-'+ci+'-'+qi;
-   const used=(current.used||[]).includes(key);
-   html+=`<button class="cell ${used?'used':''}" ${used?'disabled':''} onclick="openQuestion(${ci},${qi})">${used?'✓':c.questions[qi].points}</button>`;
-  });
+ r.categories.forEach(function(c,ci){
+ let key=roundNumber+'-'+ci+'-'+qi;
+ let btn=document.createElement('button');btn.className='cell';
+ btn.textContent=current.used.includes(key)?'✓':c.questions[qi].points;
+ btn.disabled=current.used.includes(key);
+ btn.onclick=function(){openQuestion(ci,qi,key)};
+ board.append(btn)
+ })
  }
- html+='</div>';
- document.getElementById('board').innerHTML=html;
+ root.append(board)
 }
-function openQuestion(ci,qi){
- const q=current.rounds[roundIndex].categories[ci].questions[qi];
- selectedQuestion={ci,qi,key:roundIndex+'-'+ci+'-'+qi,q};
- document.getElementById('questionArea').classList.remove('hidden');
+function openQuestion(ci,qi,key){
+ let q=current.rounds[roundNumber].categories[ci].questions[qi];
+ chosen={q:q,key:key};
  document.getElementById('questionText').textContent=q.question||'Вопрос ещё не заполнен';
- document.getElementById('choosingTeam').value='';
- document.getElementById('answerArea').classList.add('hidden');
- document.getElementById('questionArea').scrollIntoView({behavior:'smooth'});
+ document.getElementById('team').value='';
+ document.getElementById('answerBox').classList.add('hidden');
+ document.getElementById('questionBox').classList.remove('hidden')
 }
-function showAnswer(){
- if(!selectedQuestion)return;
- const team=document.getElementById('choosingTeam').value.trim()||'Команда не указана';
- document.getElementById('answerText').textContent=selectedQuestion.q.answer||'Ответ не заполнен';
- document.getElementById('bonusInfo').textContent='Выбрала вопрос: '+team+'. При правильном ответе этой команде начисляется '+(selectedQuestion.q.points*2)+' баллов вместо '+selectedQuestion.q.points+'. Остальным командам — обычная стоимость вопроса. При неправильном ответе — 0 баллов.';
- document.getElementById('answerArea').classList.remove('hidden');
- if(!current.used)current.used=[];
- if(!current.used.includes(selectedQuestion.key))current.used.push(selectedQuestion.key);
- persist();renderBoard();
+function revealAnswer(){
+ if(!chosen)return;
+ let team=document.getElementById('team').value.trim()||'Не указана';
+ document.getElementById('answerText').textContent=chosen.q.answer||'Ответ не заполнен';
+ document.getElementById('bonus').textContent='Выбравшая команда: '+team+'. При правильном ответе ей полагается '+chosen.q.points*2+' баллов. Остальным командам — '+chosen.q.points+'. При неправильном ответе — 0.';
+ document.getElementById('answerBox').classList.remove('hidden');
+ if(!current.used.includes(chosen.key))current.used.push(chosen.key);
+ saveData();renderBoard()
 }
 function closeQuestion(){
- document.getElementById('questionArea').classList.add('hidden');
- document.getElementById('answerArea').classList.add('hidden');
- selectedQuestion=null;renderBoard();
+ document.getElementById('questionBox').classList.add('hidden');
+ chosen=null;renderBoard()
 }
 renderGames();
 </script>
 </body>
-</html>
+</html>,questions
