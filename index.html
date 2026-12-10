@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мои квизы — Стайдж</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квизы — Стайдж</title>
+
 <style>
 :root{
- --orange:#f47700;
- --black:#111;
- --muted:#666;
+ --orange:#F47700;
+ --black:#111111;
 }
 *{box-sizing:border-box}
 html,body{
@@ -28,12 +28,14 @@ button{
  background:#111;
  color:#fff;
 }
-button:hover{filter:brightness(1.13)}
-button:disabled{opacity:.45;cursor:not-allowed}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:not-allowed}
 .btn-orange{background:var(--orange);color:#111}
 .btn-light{background:#fff;color:#111;border:2px solid #111}
 .btn-danger{background:#a91919;color:#fff}
 .btn-small{padding:8px 12px;font-size:14px}
+.hidden{display:none!important}
+
 .app{max-width:1500px;margin:0 auto;padding:24px}
 .topbar{
  display:flex;
@@ -43,17 +45,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
  flex-wrap:wrap;
  margin-bottom:24px;
 }
-.brand{font-size:30px;font-weight:900;letter-spacing:-.7px}
-.muted{color:var(--muted)}
+.brand{font-size:30px;font-weight:900}
 .page-title{font-size:28px;font-weight:900;margin:12px 0 20px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.muted{color:#666}
 .games-grid{
  display:grid;
  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
  gap:16px;
 }
 .game-card{
- border:2px solid #171717;
+ border:2px solid #111;
  border-radius:14px;
  padding:18px;
  display:flex;
@@ -110,6 +112,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .question-editor:first-of-type{border-top:0}
 .question-editor textarea{min-height:66px}
+.question-meta{font-weight:900;margin-bottom:5px}
 .image-preview{
  max-width:100%;
  max-height:150px;
@@ -117,9 +120,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  display:block;
  margin-top:8px;
 }
-.question-meta{font-weight:900;margin-bottom:5px}
 .editor-footer{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.hidden{display:none!important}
 
 /* ИГРОВОЕ ТАБЛО */
 .play-screen{
@@ -129,40 +130,49 @@ button:disabled{opacity:.45;cursor:not-allowed}
  z-index:20;
  display:flex;
  flex-direction:column;
- overflow:auto;
+ overflow:hidden;
 }
 .play-header{
+ flex:0 0 auto;
  display:flex;
  align-items:center;
  justify-content:space-between;
  gap:12px;
  flex-wrap:wrap;
- padding:12px 20px;
+ padding:10px 18px;
  background:#fff;
- border-bottom:2px solid #111;
+ border-bottom:3px solid #111;
 }
 .play-title{
- font-size:clamp(18px,2vw,28px);
+ font-size:clamp(20px,2vw,30px);
  font-weight:900;
 }
 .play-actions{display:flex;gap:8px;flex-wrap:wrap}
+.round-label{
+ display:inline-block;
+ font-size:17px;
+ font-weight:900;
+ background:var(--orange);
+ padding:7px 14px;
+ border:2px solid #111;
+ border-radius:8px;
+ margin-top:5px;
+}
 .board-area{
  flex:1;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:clamp(8px,2vw,26px);
- background:#fff;
-}
-.board-shell{
- width:min(98vw,1700px);
- height:min(86vh,1000px);
- min-height:450px;
- background:var(--orange);
- border:7px solid var(--black);
+ min-height:0;
  display:flex;
  align-items:stretch;
  justify-content:stretch;
+ padding:10px;
+ background:#fff;
+}
+.board-shell{
+ width:100%;
+ height:100%;
+ min-height:0;
+ background:var(--orange);
+ border:7px solid var(--black);
 }
 .board{
  width:100%;
@@ -171,6 +181,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  table-layout:fixed;
  background:var(--orange);
 }
+.board tbody{height:100%}
+.board tr{height:20%}
 .board td{
  border:5px solid var(--black);
  text-align:center;
@@ -181,43 +193,34 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .board .topic-cell{
  width:22%;
- font-size:clamp(25px,2.25vw,38px);
+ font-size:clamp(25px,2.7vw,52px);
  font-weight:900;
  line-height:1.12;
- padding:10px;
+ padding:12px;
 }
 .board .value-cell{width:15.6%}
+
+/* КРУПНЫЕ КНОПКИ НОМИНАЛОВ */
 .value-button{
- display:inline-flex;
+ display:flex;
  align-items:center;
  justify-content:center;
- min-width:clamp(90px,9vw,145px);
- min-height:clamp(65px,8vw,105px);
- padding:10px 14px;
+ width:92%;
+ height:clamp(65px,10vh,125px);
+ margin:auto;
+ padding:8px;
  background:#111;
  color:#fff;
- border:3px solid #111;
- border-radius:9px;
- font-size:clamp(27px,3.2vw,46px);
+ border:4px solid #111;
+ border-radius:10px;
+ font-size:clamp(34px,4.2vw,76px);
  font-weight:900;
  line-height:1;
 }
-.value-button.used{background:#333;color:#fff;opacity:.72}
-.used-mark{
- display:block;
- font-size:clamp(38px,5vw,66px);
- font-weight:1000;
- line-height:1.05;
- color:#fff;
- margin-top:5px;
-}
-.round-label{
- font-size:16px;
- font-weight:900;
+
+/* Использованная клетка остаётся пустой и оранжевой */
+.board td.used-cell{
  background:var(--orange);
- padding:8px 14px;
- border:2px solid #111;
- border-radius:8px;
 }
 
 /* ЭКРАН ВОПРОСА */
@@ -231,6 +234,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  overflow:auto;
 }
 .question-header{
+ flex:0 0 auto;
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -239,11 +243,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
  border-bottom:4px solid #111;
 }
 .question-heading{
- font-size:clamp(20px,2.4vw,32px);
+ font-size:clamp(22px,2.6vw,36px);
  font-weight:900;
 }
 .question-content{
  flex:1;
+ min-height:0;
  display:flex;
  flex-direction:column;
  align-items:center;
@@ -253,17 +258,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
  gap:24px;
 }
 .question-text{
- font-size:clamp(30px,4.2vw,62px);
+ font-size:clamp(36px,4.5vw,76px);
  font-weight:900;
- line-height:1.18;
- max-width:1300px;
+ line-height:1.16;
+ max-width:1500px;
  white-space:pre-wrap;
  overflow-wrap:anywhere;
 }
 .question-image{
  display:block;
- max-width:min(86vw,1100px);
- max-height:52vh;
+ max-width:min(88vw,1200px);
+ max-height:55vh;
  width:auto;
  height:auto;
  object-fit:contain;
@@ -272,6 +277,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  background:#fff;
 }
 .question-bottom{
+ flex:0 0 auto;
  display:flex;
  justify-content:center;
  gap:12px;
@@ -279,7 +285,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  padding:16px;
  border-top:3px solid #111;
 }
-.question-bottom button{font-size:18px;padding:14px 22px}
+.question-bottom button{font-size:20px;padding:15px 25px}
+
 .toast{
  position:fixed;
  bottom:20px;
@@ -292,35 +299,38 @@ button:disabled{opacity:.45;cursor:not-allowed}
  z-index:100;
  font-weight:700;
 }
-@media(max-width:700px){
+
+@media(max-width:900px){
+ .board-area{padding:5px}
+ .board-shell{border-width:4px}
+ .board td{border-width:3px;padding:4px}
+ .board .topic-cell{
+  font-size:clamp(17px,2.7vw,28px);
+  padding:5px;
+ }
+ .value-button{
+  width:95%;
+  height:65px;
+  font-size:clamp(23px,4vw,38px);
+  border-width:3px;
+ }
+ .play-header{padding:7px}
+ .play-actions button{padding:8px 10px;font-size:13px}
+}
+@media(max-width:600px){
  .app{padding:14px}
  .brand{font-size:24px}
  .question-editor{grid-template-columns:1fr}
- .board-shell{
-  width:100%;
-  height:70vh;
-  min-height:360px;
-  border-width:4px;
- }
- .board td{border-width:3px;padding:4px}
- .board .topic-cell{
-  font-size:clamp(12px,2.6vw,18px);
-  padding:4px;
- }
- .value-button{
-  min-width:0;
-  width:95%;
-  min-height:46px;
-  font-size:clamp(17px,4vw,25px);
-  padding:5px;
- }
- .play-header{padding:8px}
- .play-actions button{padding:8px 10px;font-size:13px}
+ .board .topic-cell{font-size:14px}
+ .value-button{height:42px;font-size:18px}
+ .board td{padding:2px;border-width:2px}
+ .board-shell{border-width:3px}
+ .question-text{font-size:30px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast hidden"></div>
 
@@ -429,7 +439,6 @@ function loadGames(){
   console.warn('Не удалось прочитать основное хранилище',e);
  }
 
- // Поиск сохранений предыдущих версий под другим именем ключа.
  try{
   for(let i=0;i<localStorage.length;i++){
    let key=localStorage.key(i);
@@ -723,12 +732,13 @@ function drawEditor(){
  app.querySelectorAll('[data-q-image]').forEach(inp=>{
   inp.onchange=async()=>{
    let [ci,qi]=inp.dataset.qImage.split('-').map(Number);
+   let roundIndex=selectedRound;
    let file=inp.files?.[0];
    if(!file)return;
 
    try{
     let data=await compressImage(file);
-    g.rounds[selectedRound].categories[ci].questions[qi].image=data;
+    g.rounds[roundIndex].categories[ci].questions[qi].image=data;
     saveGames();
     drawEditor();
     toast('Изображение добавлено');
@@ -777,12 +787,10 @@ function compressImage(file){
   if(!file.type.startsWith('image/'))return reject(new Error('not image'));
 
   let reader=new FileReader();
-
   reader.onerror=reject;
 
   reader.onload=()=>{
    let img=new Image();
-
    img.onerror=reject;
 
    img.onload=()=>{
@@ -856,16 +864,18 @@ function renderBoard(){
        ${cat.questions.map((q,qi)=>{
         let used=g.used[playRound].includes(`${ci}-${qi}`);
 
+        if(used){
+         return '<td class="value-cell used-cell"></td>';
+        }
+
         return `
          <td class="value-cell">
           <button
-           class="value-button ${used?'used':''}"
+           class="value-button"
            data-question="${ci}-${qi}"
-           ${used?'disabled':''}
           >
            ${ROUND_VALUES[playRound][qi]}
           </button>
-          ${used?'<span class="used-mark">✓</span>':''}
          </td>
         `;
        }).join('')}
@@ -908,9 +918,6 @@ function showQuestion(ci,qi){
 
  let q=g.rounds[playRound].categories[ci].questions[qi];
 
- let old=document.getElementById('questionScreen');
- old?.remove();
-
  let screen=document.createElement('div');
  screen.id='questionScreen';
  screen.className='question-screen';
@@ -939,7 +946,7 @@ function showQuestion(ci,qi){
    Вернуться к табло
   </button>
   <button class="btn-orange" id="markUsed">
-   ✓ Отметить использованным
+   Отметить использованным
   </button>
  </footer>
  `;
@@ -1013,10 +1020,8 @@ function importGame(e){
  reader.readAsText(file);
 }
 
-// Загружаем сохранённые игры, не очищая хранилище.
 games=loadGames();
 renderHome();
-
 </script>
 </body>
 </html>
