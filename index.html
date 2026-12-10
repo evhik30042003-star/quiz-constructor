@@ -162,16 +162,18 @@ button:disabled{opacity:.4;cursor:not-allowed}
  flex:1;
  min-height:0;
  display:flex;
- align-items:stretch;
- justify-content:stretch;
+ align-items:center;
+ justify-content:center;
  padding:10px;
  background:#fff;
 }
 .board-shell{
- width:80%;
- height:75%;
- min-height:0;
- margin:auto;
+ width:min(80vw, 133.33vh);
+ aspect-ratio:16 / 9;
+ height:auto;
+ max-height:75vh;
+ flex:none;
+ box-sizing:border-box;
  background:var(--orange);
  border:7px solid var(--black);
 }
@@ -211,6 +213,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  height:auto;
  margin:auto;
  padding:4px;
+ box-sizing:border-box;
  background:#111;
  color:#fff;
  border:4px solid #111;
