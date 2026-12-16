@@ -292,14 +292,16 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 .question-image{
  display:block;
+ width:min(94vw,1600px);
  max-width:94vw;
  max-height:68vh;
- width:auto;
  height:auto;
+ box-sizing:border-box;
+ padding:0;
+ background:transparent;
+ border:0;
+ border-radius:0;
  object-fit:contain;
- border:3px solid #111;
- border-radius:8px;
- background:#fff;
 }
  /* Вопрос без изображения */
 .question-content:not(:has(.question-image)) .question-text{
@@ -319,7 +321,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  width:fit-content;
  max-width:94%;
  box-sizing:border-box;
- padding:clamp(18px,3vw,40px);
+ padding:clamp(10px,1.5vw,20px);
  border-radius:12px;
 }
 /* Белая карточка под изображением */
