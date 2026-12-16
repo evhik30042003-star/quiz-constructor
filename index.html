@@ -315,26 +315,25 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* Вопрос с изображением */
 .question-content:has(.question-image) .question-text{
  color:#111;
- background:transparent;
- width:100%;
- max-width:none;
+ background:#fff;
+ width:fit-content;
+ max-width:94%;
  box-sizing:border-box;
- padding:0;
- border-radius:0;
+ padding:clamp(18px,3vw,40px);
+ border-radius:12px;
 }
-
 /* Белая карточка под изображением */
 .question-image{
- width:min(94vw,1600px);
+ display:block;
  max-width:94vw;
  max-height:68vh;
+ width:auto;
  height:auto;
- box-sizing:border-box;
- padding:14px;
- background:#fff;
- border:0;
- border-radius:12px;
  object-fit:contain;
+ background:transparent;
+ padding:0;
+ border:0;
+ border-radius:0;
 }
 .question-bottom{
  flex:0 0 auto;
