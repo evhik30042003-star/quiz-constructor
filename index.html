@@ -324,18 +324,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
  padding:clamp(10px,1.5vw,20px);
  border-radius:12px;
 }
-/* Белая карточка под изображением */
+/* Изображение без белой подложки */
 .question-image{
  display:block;
+ width:min(94vw,1600px);
  max-width:94vw;
  max-height:68vh;
- width:auto;
  height:auto;
- object-fit:contain;
- background:transparent;
+ box-sizing:border-box;
  padding:0;
+ background:transparent;
  border:0;
  border-radius:0;
+ object-fit:contain;
 }
 .question-bottom{
  flex:0 0 auto;
