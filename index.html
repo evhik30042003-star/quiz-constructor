@@ -316,31 +316,24 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 /* Вопрос с изображением */
 .question-content:has(.question-image) .question-text{
- color:#111;
- background:#fff;
- display:table;
- flex:0 0 auto;
- align-self:center;
- width:auto;
+ width:100%;
  max-width:94%;
- box-sizing:border-box;
- padding:6px 12px;
- border-radius:12px;
+ display:flex;
+ justify-content:center;
+ flex:0 0 auto;
  margin:0;
 }
-/* Вопрос с изображением */
-.question-content:has(.question-image) .question-text{
- color:#111;
- background:#fff;
+
+.question-content:has(.question-image) .question-label{
  display:inline-block;
- flex:0 0 auto;
- align-self:center;
- width:auto;
- max-width:94%;
+ width:fit-content;
+ max-width:100%;
  box-sizing:border-box;
  padding:6px 12px;
  border-radius:12px;
- margin:0;
+ background:#fff;
+ color:#111;
+ text-align:center;
 }
 .question-bottom{
  flex:0 0 auto;
@@ -1001,8 +994,10 @@ function showQuestion(ci,qi){
 
  <main class="question-content">
   <div class="question-text">
-   ${escapeHtml(q.text||'Текст вопроса не заполнен')}
-  </div>
+   <span class="question-label">
+    ${escapeHtml(q.text||'Текст вопроса не заполнен')}
+   </span>
+</div>
 
   ${q.image?`
    <img class="question-image" src="${q.image}" alt="Изображение к вопросу">
