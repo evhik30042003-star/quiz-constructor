@@ -878,11 +878,13 @@ function startPlay(id){
  let g=getGame(id);
  if(!g)return;
 
+ g.used=[[],[],[]];
+ saveGames();
+
  currentGameId=id;
  playRound=0;
  renderBoard();
 }
-
 function renderBoard(){
  let g=getGame();
  if(!g)return renderHome();
