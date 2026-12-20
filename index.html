@@ -897,7 +897,7 @@ await syncGamesToCloud();
     drawEditor();
     toast('Изображение добавлено');
    }catch(e){
-    alert('Не удалось загрузить изображение. Попробуй другой файл.');
+   alert('Ошибка загрузки: '+(e.message||e));
    }
   };
  });
