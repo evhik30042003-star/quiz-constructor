@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script>
+const SUPABASE_URL = 'https://kdjggusouczfjlvlnczw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_WYsrpfEZWnsVTPzj70RDyg_Tm29EU6d';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
 <title>Квизы — Стайдж</title>
 
 <style>
@@ -398,6 +403,93 @@ button:disabled{opacity:.4;cursor:not-allowed}
 'use strict';
 
 const STORAGE_KEY='staige_quiz_games_v1';
+let cloudSyncTimer=null;
+let cloudSessionReady=false;
+
+async function ensureCloudLogin(){
+ const {data:{session}}=await supabaseClient.auth.getSession();
+
+ if(session){
+  cloudSessionReady=true;
+  return session.user;
+ }
+
+ const email=prompt('Введи email Supabase:');
+ if(!email)throw new Error('Вход отменён');
+
+ const password=prompt('Введи пароль Supabase:');
+ if(!password)throw new Error('Вход отменён');
+
+ const {data,error}=await supabaseClient.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error)throw error;
+
+ cloudSessionReady=true;
+ return data.user;
+}
+
+async function uploadImageToCloud(imageData){
+ if(!imageData||!imageData.startsWith('data:image/'))return imageData;
+
+ const user=await ensureCloudLogin();
+ const blob=await (await fetch(imageData)).blob();
+ const path=user.id+'/'+uid()+'.jpg';
+
+ const {error}=await supabaseClient.storage
+  .from('quiz-images')
+  .upload(path,blob,{
+   contentType:'image/jpeg',
+   upsert:false
+  });
+
+ if(error)throw error;
+
+ const {data}=supabaseClient.storage
+  .from('quiz-images')
+  .getPublicUrl(path);
+
+ return data.publicUrl;
+}
+
+async function syncGamesToCloud(){
+ await ensureCloudLogin();
+
+ for(const game of games){
+  for(const round of game.rounds){
+   for(const category of round.categories){
+    for(const question of category.questions){
+     if(question.image&&question.image.startsWith('data:image/')){
+      question.image=await uploadImageToCloud(question.image);
+     }
+    }
+   }
+  }
+ }
+
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+
+ const {error}=await supabaseClient
+  .from('quiz_games')
+  .upsert({id:1,data:games},{onConflict:'id'});
+
+ if(error)throw error;
+}
+
+function scheduleCloudSync(){
+ if(!cloudSessionReady)return;
+
+ clearTimeout(cloudSyncTimer);
+
+ cloudSyncTimer=setTimeout(()=>{
+  syncGamesToCloud().catch(error=>{
+   console.error('Ошибка облачного сохранения:',error);
+   toast('Ошибка облачного сохранения');
+  });
+ },1500);
+} 
 
 const ROUND_VALUES=[
  [100,200,300,400,500],
@@ -529,6 +621,7 @@ function loadGames(){
 function saveGames(){
  try{
   localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+  scheduleCloudSync();
   return true;
  }catch(e){
   alert('Не удалось сохранить игры. Возможно, изображения занимают слишком много места. Попробуй загрузить изображения меньшего размера.');
@@ -798,8 +891,9 @@ function drawEditor(){
 
    try{
     let data=await compressImage(file);
-    g.rounds[roundIndex].categories[ci].questions[qi].image=data;
-    saveGames();
+g.rounds[roundIndex].categories[ci].questions[qi].image=data;
+saveGames();
+await syncGamesToCloud();
     drawEditor();
     toast('Изображение добавлено');
    }catch(e){
@@ -1084,8 +1178,30 @@ function importGame(e){
  reader.readAsText(file);
 }
 
-games=loadGames();
-renderHome();
+async function initializeApp(){
+ games=loadGames();
+
+ try{
+  const {data,error}=await supabaseClient
+   .from('quiz_games')
+   .select('data')
+   .eq('id',1)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(data&&Array.isArray(data.data)){
+   games=data.data.map(normalizeGame).filter(Boolean);
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+  }
+ }catch(e){
+  console.warn('Не удалось загрузить игры из облака:',e);
+ }
+
+ renderHome();
+}
+
+initializeApp();
 </script>
 </body>
 </html>
