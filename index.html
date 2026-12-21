@@ -472,7 +472,7 @@ async function syncGamesToCloud(){
  localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
 
  const {error}=await supabaseClient
-  .from('quiz_games')
+  .from('quiz-games')
   .upsert({id:1,data:games},{onConflict:'id'});
 
  if(error)throw error;
@@ -1182,7 +1182,7 @@ async function initializeApp(){
 
  try{
   const {data,error}=await supabaseClient
-   .from('quiz_games')
+   .from('quiz-games')
    .select('data')
    .eq('id',1)
    .maybeSingle();
