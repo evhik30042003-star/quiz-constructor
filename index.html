@@ -444,20 +444,33 @@ async function uploadImageToCloud(imageData){
  const blob=await (await fetch(imageData)).blob();
  const path=user.id+'/'+uid()+'.jpg';
 
- const {error}=await supabaseClient.storage
-  .from('quiz-images')
-  .upload(path,blob,{
-   contentType:'image/jpeg',
-   upsert:false
-  });
+ let lastError;
 
- if(error)throw error;
+ for(let attempt=1;attempt<=3;attempt++){
+  const {error}=await supabaseClient.storage
+   .from('quiz-images')
+   .upload(path,blob,{
+    contentType:'image/jpeg',
+    upsert:false
+   });
 
- const {data}=supabaseClient.storage
-  .from('quiz-images')
-  .getPublicUrl(path);
+  if(!error){
+   const {data}=supabaseClient.storage
+    .from('quiz-images')
+    .getPublicUrl(path);
 
- return data.publicUrl;
+   return data.publicUrl;
+  }
+
+  lastError=error;
+
+  if(attempt<3){
+   await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+ }
+
+ throw lastError;
+}
 }
 
 async function syncGamesToCloud(){
