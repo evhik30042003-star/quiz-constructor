@@ -451,7 +451,7 @@ async function uploadImageToCloud(imageData){
    .from('quiz-images')
    .upload(path,blob,{
     contentType:'image/jpeg',
-    upsert:false
+    upsert:true
    });
 
   if(!error){
