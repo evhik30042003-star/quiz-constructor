@@ -508,15 +508,6 @@ async function syncGamesToCloud(){
  if(finalError)throw finalError;
 }
 
- localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
-
- const {error}=await supabaseClient
-  .from('quiz-games')
-  .upsert({id:1,data:games},{onConflict:'id'});
-
- if(error)throw error;
-}
-
 function scheduleCloudSync(){
 
  clearTimeout(cloudSyncTimer);
