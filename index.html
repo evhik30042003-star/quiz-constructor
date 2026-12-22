@@ -920,6 +920,7 @@ function drawEditor(){
    try{
     let data=await compressImage(file);
 g.rounds[roundIndex].categories[ci].questions[qi].image=data;
+    console.log('ФОТО ПОСЛЕ ЗАПИСИ:',g.rounds[roundIndex].categories[ci].questions[qi].image.slice(0,40));
 await syncGamesToCloud();
     drawEditor();
     toast('Изображение добавлено');
