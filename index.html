@@ -478,28 +478,7 @@ async function syncGamesToCloud(){
  // Создаём копию игр для облака
  let cloudGames=JSON.parse(JSON.stringify(games));
 
- // Сначала сохраняем игры без исходных файлов изображений
- let textGames=JSON.parse(JSON.stringify(cloudGames));
-
- for(const game of textGames){
-  for(const round of game.rounds){
-   for(const category of round.categories){
-    for(const question of category.questions){
-     if(question.image&&question.image.startsWith('data:image/')){
-      question.image=null;
-     }
-    }
-   }
-  }
- }
-
- const {error:firstError}=await supabaseClient
-  .from('quiz-games')
-  .upsert({id:1,data:textGames},{onConflict:'id'});
-
- if(firstError)throw firstError;
-
- // Теперь загружаем фотографии
+ // Сначала загружаем все фотографии
  for(const game of cloudGames){
   for(const round of game.rounds){
    for(const category of round.categories){
@@ -512,12 +491,16 @@ async function syncGamesToCloud(){
   }
  }
 
- // Сохраняем окончательные ссылки на фотографии
- const {error:finalError}=await supabaseClient
+ // Только после успешной загрузки фотографий
+ // сохраняем всю игру в облако
+ const {error}=await supabaseClient
   .from('quiz-games')
-  .upsert({id:1,data:cloudGames},{onConflict:'id'});
+  .upsert(
+   {id:1,data:cloudGames},
+   {onConflict:'id'}
+  );
 
- if(finalError)throw finalError;
+ if(error)throw error;
 }
 
 function scheduleCloudSync(){
