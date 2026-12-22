@@ -438,38 +438,40 @@ async function ensureCloudLogin(){
 }
 
 async function uploadImageToCloud(imageData){
- if(!imageData||!imageData.startsWith('data:image/'))return imageData;
-
- const user=await ensureCloudLogin();
- const blob=await (await fetch(imageData)).blob();
- const path=user.id+'/'+uid()+'.jpg';
-
- let lastError;
-
- for(let attempt=1;attempt<=3;attempt++){
-  const {error}=await supabaseClient.storage
-   .from('quiz-images')
-   .upload(path,blob,{
-    contentType:'image/jpeg',
-    upsert:true
-   });
-
-  if(!error){
-   const {data}=supabaseClient.storage
-    .from('quiz-images')
-    .getPublicUrl(path);
-
-   return data.publicUrl;
-  }
-
-  lastError=error;
-
-  if(attempt<3){
-   await new Promise(resolve=>setTimeout(resolve,2000));
-  }
+ if(!imageData || !imageData.startsWith('data:image/')){
+  return imageData;
  }
 
- throw lastError;
+ const user = await ensureCloudLogin();
+
+ const response = await fetch(imageData);
+ const blob = await response.blob();
+
+ const path = user.id + '/' + uid() + '.jpg';
+
+ const {error} = await supabaseClient.storage
+  .from('quiz-images')
+  .upload(path, blob, {
+   contentType: 'image/jpeg',
+   upsert: false
+  });
+
+ if(error){
+  console.error('ОШИБКА ЗАГРУЗКИ ФОТО:', error);
+  throw error;
+ }
+
+ const {data} = supabaseClient.storage
+  .from('quiz-images')
+  .getPublicUrl(path);
+
+ if(!data || !data.publicUrl){
+  throw new Error('Не удалось получить ссылку на фотографию');
+ }
+
+ console.log('ФОТО УСПЕШНО ЗАГРУЖЕНО:', data.publicUrl);
+
+ return data.publicUrl;
 }
 
 async function syncGamesToCloud(){
