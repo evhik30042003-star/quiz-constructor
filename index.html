@@ -473,6 +473,7 @@ async function uploadImageToCloud(imageData){
 }
 
 async function syncGamesToCloud(){
+ console.log('СИНХРОНИЗАЦИЯ ЗАПУЩЕНА');
  await ensureCloudLogin();
 
  // Создаём копию игр для облака
