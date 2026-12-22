@@ -478,7 +478,7 @@ async function syncGamesToCloud(){
 
  // Создаём копию игр для облака
  let cloudGames=JSON.parse(JSON.stringify(games));
-console.log('ФОРМАТ ФОТО:',cloudGames[0]?.rounds[0]?.categories[0]?.questions[0]?.image?.slice(0,50));
+console.log('ВСЕ ФОТО:',cloudGames.flatMap(g=>g.rounds.flatMap(r=>r.categories.flatMap(c=>c.questions.map(q=>q.image?.slice(0,50))))));
  
  // Сначала загружаем все фотографии
  for(const game of cloudGames){
