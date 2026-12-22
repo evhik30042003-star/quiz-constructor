@@ -460,6 +460,45 @@ async function uploadImageToCloud(imageData){
   return 'quizdb:' + imageId;
 }
 
+ async function restoreCloudImages(){
+  const imageIds = new Set();
+
+  for(const game of games){
+    for(const round of game.rounds || []){
+      for(const category of round.categories || []){
+        for(const question of category.questions || []){
+          if(question.image?.startsWith('quizdb:')){
+            imageIds.add(question.image.slice(7));
+          }
+        }
+      }
+    }
+  }
+
+  if(!imageIds.size) return;
+
+  const {data,error} = await supabaseClient
+    .from('quiz-image-data')
+    .select('id,image_data')
+    .in('id',Array.from(imageIds));
+
+  if(error) throw error;
+
+  const images = new Map(data.map(item => [item.id,item.image_data]));
+
+  for(const game of games){
+    for(const round of game.rounds || []){
+      for(const category of round.categories || []){
+        for(const question of category.questions || []){
+          if(question.image?.startsWith('quizdb:')){
+            question.image = images.get(question.image.slice(7)) || '';
+          }
+        }
+      }
+    }
+  }
+}
+ 
 async function syncGamesToCloud(){
  console.log('СИНХРОНИЗАЦИЯ ЗАПУЩЕНА');
  await ensureCloudLogin();
@@ -1212,6 +1251,7 @@ async function initializeApp(){
   console.warn('Не удалось загрузить игры из облака:',e);
  }
 
+await restoreCloudImages();
  renderHome();
 }
 
