@@ -442,94 +442,102 @@ async function uploadImageToCloud(imageData){
     return imageData;
   }
 
-  const user = await ensureCloudLogin();
-  const imageId = uid();
+  const contentType = imageData.slice(5, imageData.indexOf(';'));
 
-  const {error} = await supabaseClient
-    .from('quiz-image-data')
-    .insert({
-      id: imageId,
-      user_id: user.id,
-      image_data: imageData
-    });
-
-  if(error) throw error;
-
-  console.log('ФОТО СОХРАНЕНО В БАЗЕ:', imageId);
-
-  return 'quizdb:' + imageId;
-}
-
- async function restoreCloudImages(){
-  const imageIds = new Set();
-
-  for(const game of games){
-    for(const round of game.rounds || []){
-      for(const category of round.categories || []){
-        for(const question of category.questions || []){
-          if(question.image?.startsWith('quizdb:')){
-            imageIds.add(question.image.slice(7));
-          }
-        }
-      }
+  const response = await fetch(
+    'https://functions.yandexcloud.net/d4erig31d1ivl8ir8hmh',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ contentType })
     }
+  );
+
+  if(!response.ok){
+    throw new Error('Не удалось получить ссылку Яндекса');
   }
 
-  if(!imageIds.size) return;
+  const result = await response.json();
 
-  const {data,error} = await supabaseClient
-    .from('quiz-image-data')
-    .select('id,image_data')
-    .in('id',Array.from(imageIds));
-
-  if(error) throw error;
-
-  const images = new Map(data.map(item => [item.id,item.image_data]));
-
-  for(const game of games){
-    for(const round of game.rounds || []){
-      for(const category of round.categories || []){
-        for(const question of category.questions || []){
-          if(question.image?.startsWith('quizdb:')){
-            question.image = images.get(question.image.slice(7)) || '';
-          }
-        }
-      }
-    }
+  if(!result.uploadUrl || !result.imageUrl){
+    throw new Error('Яндекс не вернул ссылку для загрузки');
   }
+
+  const imageBlob = await (await fetch(imageData)).blob();
+
+  const uploadResponse = await fetch(result.uploadUrl, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': contentType
+    },
+    body: imageBlob
+  });
+
+  if(!uploadResponse.ok){
+    throw new Error('Не удалось загрузить фотографию в Яндекс');
+  }
+
+  console.log('ФОТО СОХРАНЕНО В ЯНДЕКСЕ:', result.imageUrl);
+
+  return result.imageUrl;
 }
  
 async function syncGamesToCloud(){
- console.log('СИНХРОНИЗАЦИЯ ЗАПУЩЕНА');
- await ensureCloudLogin();
+  console.log('СИНХРОНИЗАЦИЯ С ЯНДЕКСОМ ЗАПУЩЕНА');
 
- // Создаём копию игр для облака
- let cloudGames=JSON.parse(JSON.stringify(games));
-console.log('ВСЕ ФОТО:',cloudGames.flatMap(g=>g.rounds.flatMap(r=>r.categories.flatMap(c=>c.questions.map(q=>q.image?.slice(0,50))))));
- 
- // Сначала загружаем все фотографии
- for(const game of cloudGames){
-  for(const round of game.rounds){
-   for(const category of round.categories){
-    for(const question of category.questions){
-     if(question.image&&question.image.startsWith('data:image/')){
-      question.image=await uploadImageToCloud(question.image);
-     }
+  for(let gi=0;gi<games.length;gi++){
+    const game=games[gi];
+
+    for(let ri=0;ri<(game.rounds || []).length;ri++){
+      const round=game.rounds[ri];
+
+      for(let ci=0;ci<(round.categories || []).length;ci++){
+        const category=round.categories[ci];
+
+        for(let qi=0;qi<(category.questions || []).length;qi++){
+          const question=category.questions[qi];
+
+          if(question.image && question.image.startsWith('data:image/')){
+            const imageUrl=await uploadImageToCloud(question.image);
+
+            games[gi].rounds[ri].categories[ci].questions[qi].image=imageUrl;
+
+            localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+          }
+        }
+      }
     }
-   }
   }
- }
 
- // Только после успешной загрузки фотографий
- // сохраняем всю игру в облако
- const {error}=await supabaseClient
-  .from('quiz-games')
-  .upsert(
-   {id:1,data:cloudGames},
-   {onConflict:'id'}
+  const cloudGames=JSON.parse(JSON.stringify(games));
+
+  const response=await fetch(
+    'https://functions.yandexcloud.net/d4erig31d1ivl8ir8hmh',
+    {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        kind:'game',
+        contentType:'application/json'
+      })
+    }
   );
 
- if(error)throw error;
+  if(!response.ok) throw new Error('Не удалось получить ссылку Яндекса');
+
+  const result=await response.json();
+
+  const uploadResponse=await fetch(result.uploadUrl,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(cloudGames)
+  });
+
+  if(!uploadResponse.ok) throw new Error('Не удалось сохранить игру в Яндекс');
+
+  console.log('ИГРА И ФОТОГРАФИИ СОХРАНЕНЫ В ЯНДЕКСЕ');
 }
 
 function scheduleCloudSync(){
@@ -1232,27 +1240,26 @@ function importGame(e){
 }
 
 async function initializeApp(){
- games=loadGames();
+  games=loadGames();
 
- try{
-  const {data,error}=await supabaseClient
-   .from('quiz-games')
-   .select('data')
-   .eq('id',1)
-   .maybeSingle();
+  try{
+    const response=await fetch(
+      'https://storage.yandexcloud.net/staige-quiz-images-2026/quiz/game-1.json'
+    );
 
-  if(error)throw error;
+    if(response.ok){
+      const cloudGames=await response.json();
 
-  if(data&&Array.isArray(data.data)){
-   games=data.data.map(normalizeGame).filter(Boolean);
-   localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+      if(Array.isArray(cloudGames)){
+        games=cloudGames.map(normalizeGame).filter(Boolean);
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(games));
+      }
+    }
+  }catch(e){
+    console.warn('Не удалось загрузить игру из Яндекса:',e);
   }
- }catch(e){
-  console.warn('Не удалось загрузить игры из облака:',e);
- }
 
-await restoreCloudImages();
- renderHome();
+  renderHome();
 }
 
 initializeApp();
