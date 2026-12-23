@@ -3,18 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <script>
-const SUPABASE_URL = 'https://kdjggusouczfjlvlnczw.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_WYsrpfEZWnsVTPzj70RDyg_Tm29EU6d';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY.trim(), {
-  global: {
-    headers: {
-      apikey: SUPABASE_KEY.trim()
-    }
-  }
-})
-</script>
 <title>Квизы — Стайдж</title>
 
 <style>
@@ -411,31 +399,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 const STORAGE_KEY='staige_quiz_games_v1';
 let cloudSyncTimer=null;
 let cloudSessionReady=false;
-
-async function ensureCloudLogin(){
- const {data:{session}}=await supabaseClient.auth.getSession();
-
- if(session){
-  cloudSessionReady=true;
-  return session.user;
- }
-
- const email=prompt('Введи email Supabase:');
- if(!email)throw new Error('Вход отменён');
-
- const password=prompt('Введи пароль Supabase:');
- if(!password)throw new Error('Вход отменён');
-
- const {data,error}=await supabaseClient.auth.signInWithPassword({
-  email,
-  password
- });
-
- if(error)throw error;
-
- cloudSessionReady=true;
- return data.user;
-}
 
 async function uploadImageToCloud(imageData){
   if(!imageData || !imageData.startsWith('data:image/')){
