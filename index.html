@@ -1207,8 +1207,9 @@ async function initializeApp(){
 
   try{
     const response=await fetch(
-      'https://storage.yandexcloud.net/staige-quiz-images-2026/quiz/game-1.json'
-    );
+  'https://storage.yandexcloud.net/staige-quiz-images-2026/quiz/game-1.json',
+  {cache:'no-store'}
+);
 
     if(response.ok){
       const cloudGames=await response.json();
